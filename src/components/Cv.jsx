@@ -145,10 +145,13 @@ export function Cv({ d, lang, show, issues, result, h1Ref, onUndo, onQuickCv }) 
           <div className="acts">
             <a className="btn k" href={'mailto:' + EMAIL}>{d.approve}</a>
             <a className="btn" href="https://www.linkedin.com/in/shouqalkanhal" target="_blank" rel="noopener">LinkedIn</a>
+            <a className="btn" href="ShouqAlkanhal_PM_CV.pdf" download="ShouqAlkanhal_PM_CV.pdf">{d.dlT}</a>
           </div>
           <p className="cl">
             <span>{d.mailL}</span> <b dir="ltr">{EMAIL}</b>{' '}
-            <button className="btn cvd-cp" id="cpy" type="button" onClick={copy}>{copied ? d.copiedT : d.copyT}</button><br />
+            <button className={"btn cvd-cp" + (copied ? " on" : "")} id="cpy" type="button" onClick={copy} aria-label={copied ? d.copiedT : d.copyT} title={copied ? d.copiedT : d.copyT}>{copied
+              ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.9" /><path d="M15.5 5.5v-.5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2V12a2 2 0 0 0 2 2H7" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" /></svg>}</button><br />
             <span>{d.liL}</span> <b dir="ltr">linkedin.com/in/shouqalkanhal</b>
           </p>
           <div className="acts"><button className="btn qcv" type="button" onClick={onQuickCv}>{d.qcv}</button></div>

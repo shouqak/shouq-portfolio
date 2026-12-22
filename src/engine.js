@@ -332,8 +332,6 @@ export function createEngine(api) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         api.setCvShow(true); api.focusH1(); api.setSr(d().srDone);
       }));
-      try { localStorage.setItem('sa-done', '1'); } catch (e) { /* storage blocked */ }
-      try { history.replaceState(null, '', '#cv'); } catch (e) { /* ignore */ }
     }, skipped ? 150 : 400);
   }
 
@@ -394,9 +392,9 @@ export function createEngine(api) {
     document.addEventListener('keydown', onKey);
     scatter(); timers();
     document.fonts && document.fonts.ready.then(() => { if (!dead && state === 'chaos') scatter(); });
-    let sd = false;
-    try { sd = localStorage.getItem('sa-done') === '1'; } catch (e) { /* ignore */ }
-    if (sd || location.hash === '#cv') skipNow();
+    // always open on the chaos page; clear any old '#cv' and the old 'already done' flag
+    try { localStorage.removeItem('sa-done'); } catch (e) { /* ignore */ }
+    try { if (location.hash === '#cv') history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
   }
 
   function destroy() {

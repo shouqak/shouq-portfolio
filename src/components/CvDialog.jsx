@@ -5,7 +5,7 @@ export const CvDialog = forwardRef(function CvDialog(_, ref) {
   const close = () => ref.current?.close();
   return (
     <dialog id="cvd" ref={ref} dir="ltr" lang="en" onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className="bar"><b>Shouq Alkanhal · CV</b><button type="button" id="cvx" aria-label="Close" onClick={close}>✕</button></div>
+      <div className="bar"><b>Shouq Alkanhal · CV</b><a className="cvdl" href="ShouqAlkanhal_PM_CV.pdf" download="ShouqAlkanhal_PM_CV.pdf">Download PDF ↓</a><button type="button" id="cvx" aria-label="Close" onClick={close}>✕</button></div>
       <article>
         <div>
           <h2>Shouq Alkanhal</h2>
