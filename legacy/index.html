@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shouq Alkanhal — Chaos to order</title>
+<meta name="claude:search" content="An interactive CV website that opens as a chaotic project full of red alerts, sticky notes and scattered timeline bars. One button assigns the project manager, and the chaos is sorted through five project phases into a clean résumé page. Playful and bilingual English and Arabic, with an undo button that brings the chaos back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:light-dark(#f2efe8,#15130f);--ink:light-dark(#141414,#f3efe6);--sub:light-dark(#5b5953,#b3ada2);--card:light-dark(#fff,#211e19);--line:light-dark(#dcd7cc,#37322a);--red:#e8392f;--yel:#ffd84a;--grn:#17a35d;--blue:#3366ff}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3,.d{font-family:"Schibsted Grotesk","IBM Plex Sans Arabic",sans-serif;line-height:1.05;margin:0}
+[dir=rtl] :is(h1,h2,h3,.d,.st,.aft,#go){font-family:"IBM Plex Sans Arabic",sans-serif}
+button{font:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+body.chaos,body.ordering{overflow:hidden;height:100dvh}
+body{transition:background .9s,color .9s}
+body.ordering{--bg:#15130f;--ink:#f3efe6;--sub:#b3ada2;--card:#211e19;--line:#37322a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color!important;transition-duration:.2s!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="chaos">
+
+<style>
+#hud{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 130px 12px 20px;pointer-events:none}
+[dir=rtl] #hud{padding:12px 20px 12px 130px}
+#who{display:flex;align-items:center;gap:10px;font-size:14px;pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 14px}
+[dir=rtl] #who{padding:5px 14px 5px 6px}
+#who span{color:var(--sub)}
+#who button{min-height:34px;padding:0 12px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:13px}
+body:not(.chaos) #who{display:none}
+#skip{position:fixed;bottom:22px;inset-inline-end:22px;z-index:30;min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700}
+body:not(.ordering) #skip{display:none}
+#delay{display:none!important}
+#meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
+#meter i{display:block;width:110px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+#meter b{display:block;height:100%;width:92%;background:var(--red);transition:width .8s,background .8s}
+#delay{margin-inline-start:auto;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;background:#c2271e;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .5s}
+#delay.ok{background:var(--grn)}
+#steps{display:none;gap:6px;overflow-x:auto}
+#steps span{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--sub);white-space:nowrap;transition:.3s}
+#steps span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#steps span.done{background:var(--grn);color:#fff;border-color:var(--grn)}
+body.ordering #meter{display:none}body.ordering #steps{display:flex}
+body.done #hud{display:none}
+#lang{position:fixed;top:10px;inset-inline-end:14px;z-index:30;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-weight:600}
+#toasts{position:fixed;inset:0;z-index:15;pointer-events:none}
+.it.hid{pointer-events:none}
+.toast-x{position:absolute;width:min(260px,70vw);background:var(--card);border:1px solid var(--line);border-top:3px solid #c2271e;border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 10px 24px rgb(0 0 0/.15);animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;translate:0 -8px}}
+@media (max-width:640px){#hud{padding-inline:12px 92px;gap:8px}#who span,#who b{display:none}#who{padding:3px!important;border:0;background:none}#who button{min-height:32px;font-size:12px;padding:0 10px;white-space:nowrap}#delay [data-k=delayL]{display:none}#lang{min-height:40px;padding:0 12px}.ch,.em{display:none}#meter{display:none}#delay{font-size:12px;margin-inline-start:0}#steps span{font-size:11px;padding:5px 8px}}
+</style>
+<div id="hud">
+  <div id="who"><b data-k="whoN"></b><span data-k="whoT"></span><button id="jump" type="button" data-k="jumpT"></button></div>
+  <div id="meter"><span data-k="level"></span><i><b></b></i></div>
+  <div id="steps"><span data-k="p1"></span><span data-k="p2"></span><span data-k="p3"></span><span data-k="p4"></span><span data-k="p5"></span></div>
+  <div id="delay" hidden aria-hidden="true"><span data-k="delayL"></span> <span id="dv"></span></div>
+</div>
+<button id="lang" type="button"></button>
+<button id="skip" type="button" hidden data-k="skipT"></button>
+<p class="sr" id="srLive" aria-live="polite"></p>
+<div id="toasts" aria-hidden="true"></div>
+<div id="stamp" data-k="stampT"></div>
+
+<style>
+#stage{position:fixed;inset:0;z-index:5;transition:opacity .6s}
+.it{position:absolute;transition:left .65s cubic-bezier(.22,1,.36,1),top .65s cubic-bezier(.22,1,.36,1),width .65s,height .65s,rotate .65s,translate .25s ease-out,opacity .5s,scale .5s,background .4s;user-select:none}
+.st{width:150px;height:118px;padding:14px;background:var(--yel);color:#141414;font:600 17px/1.25 "Schibsted Grotesk",sans-serif;box-shadow:0 8px 18px rgb(0 0 0/.15);overflow:hidden}
+.al{width:280px;padding:12px 14px;border-radius:12px;background:#c2271e;color:#fff;font-weight:600;font-size:14px;line-height:1.35;box-shadow:0 10px 24px rgb(0 0 0/.2);overflow:hidden}
+.al small{display:block;font-weight:400;opacity:.88;font-size:12px;margin-top:2px}
+.al.ok{background:var(--grn);padding-inline-end:44px!important}
+.al .in{animation:shake 1.6s infinite}.al.ok .in{animation:none}
+@keyframes shake{0%,30%,100%{transform:none}10%{transform:translateX(-3px) rotate(-1deg)}20%{transform:translateX(3px) rotate(1deg)}}
+.em{width:260px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px rgb(0 0 0/.12);font-weight:600}
+.em small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.nt{padding:9px 14px;border-radius:999px;background:#141414;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.nt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-inline-end:8px}
+.br{height:34px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;padding:0 12px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.ch{padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600;font-size:14px;white-space:nowrap}
+.nm{font-size:clamp(52px,10vw,132px);font-weight:700;letter-spacing:-.04em;opacity:.9;white-space:nowrap;pointer-events:none}
+[dir=rtl] .nm{letter-spacing:0}
+#cta{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:3;display:grid;justify-items:center;gap:12px;text-align:center;width:min(92vw,560px);transition:opacity .4s}
+#cta .s{font-size:13px;font-weight:600;color:light-dark(#c4291f,#ff7a70);margin:0}
+#cta p{margin:0;font-size:13px;color:var(--sub)}
+#go{min-height:64px;padding:18px 34px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 clamp(18px,2.4vw,26px)/1.15 "Schibsted Grotesk",sans-serif;box-shadow:0 18px 40px rgb(0 0 0/.35);animation:pulse 2s infinite}
+@keyframes pulse{50%{scale:1.04}}
+body.ordering .st{font-size:13px;padding:8px}
+body.ordering .al{font-size:13px;padding:8px 12px}
+body.ordering .al small{font-size:11px}
+@media (max-width:640px){.st{width:118px;height:94px;font-size:14px;padding:10px}.al{width:220px;font-size:13px}.em{width:210px}.br{height:28px;font-size:12px}}
+.drag{cursor:grab;touch-action:none}.drag.held{cursor:grabbing;scale:1.06;box-shadow:0 22px 40px rgb(0 0 0/.3)}
+.al.x{background:#c2271e}
+.jolt{animation:jolt .5s}
+@keyframes jolt{25%{scale:1.15}50%{scale:.92}}
+#hint{position:absolute;left:50%;translate:-50% 0;bottom:calc(50% - 130px);z-index:4;background:var(--yel);color:#141414;font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:0 10px 24px rgb(0 0 0/.2);animation:pop .3s ease-out}
+#call{position:fixed;bottom:18px;inset-inline-start:18px;z-index:25;width:min(330px,calc(100vw - 36px));display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:14px;border-radius:20px;background:#141414;color:#fff;box-shadow:0 18px 40px rgb(0 0 0/.35)}
+#call[hidden]{display:none}
+#call.ringing{animation:ring 1s infinite}
+@keyframes ring{0%,40%,100%{rotate:0deg}5%{rotate:-3deg}10%{rotate:3deg}15%{rotate:-3deg}20%{rotate:2deg}}
+#call .av{width:46px;height:46px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:700 18px "Schibsted Grotesk","IBM Plex Sans Arabic",sans-serif}
+#call b{display:block;font-size:16px}#call span{font-size:13px;color:#cfc9bd}
+#call .bt{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#call button{min-height:44px;border:0;border-radius:999px;font-weight:700;color:#fff}
+#dec{background:var(--red)}#ans{background:var(--grn)}
+#call.talk .bt{display:none}#call.talk span{color:#fff;font-size:15px}
+body:not(.chaos) #call{display:none}
+@media (max-width:640px),(max-height:500px){#call{top:60px;bottom:auto;inset-inline:10px;width:auto;max-width:440px;margin-inline:auto;grid-template-columns:auto 1fr auto;padding:8px 10px;gap:8px;border-radius:16px}#call .av{width:34px;height:34px;font-size:14px}#call b{font-size:14px}#call span{font-size:12px}#call .bt{grid-column:auto;grid-template-columns:auto auto;gap:6px}#call button{min-height:40px;padding:0 12px;font-size:13px}}@media (max-height:500px){#call{top:auto;bottom:10px}}
+</style>
+<div id="stage">
+  <div id="decor" aria-hidden="true"></div>
+  <div id="cta">
+    <p class="sr" data-k="srIntro"></p>
+    <p class="idl"><b data-k="whoN"></b> <span data-k="idT"></span></p>
+    <p class="s" id="status"></p>
+    <button id="go" type="button" data-k="go"></button>
+    <p data-k="warn"></p>
+  </div>
+  <div id="hint" hidden data-k="hint"></div>
+</div>
+<div id="call" hidden aria-hidden="true">
+  <div class="av" id="callAv"></div>
+  <div><b id="callWho"></b><span id="callTxt"></span></div>
+  <div class="bt"><button id="dec" type="button" tabindex="-1" data-k="decline"></button><button id="ans" type="button" tabindex="-1" data-k="answer"></button></div>
+</div>
+
+<style>
+#board{position:fixed;inset:72px clamp(12px,4vw,64px) 24px;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3.2vh,34px);opacity:0;pointer-events:none;transition:opacity .5s}
+body.ordering #board{opacity:1}
+body.ordering #steps{display:none}
+.bh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.bh h3{font-size:clamp(22px,2.6vw,32px)}
+.bh span{color:var(--sub)}
+.pl{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pl::before{content:"";position:absolute;inset-inline:10%;top:22px;height:4px;border-radius:2px;background:var(--line)}
+#plFill{position:absolute;inset-inline-start:10%;top:22px;height:4px;border-radius:2px;background:var(--grn);width:0;transition:width .6s}
+.stn{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--sub);font-size:15px}
+.stn i{font-style:normal;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;background:var(--bg);border:2px solid var(--line);transition:.4s}
+.stn.on{color:var(--ink);font-weight:700}
+.stn.on i{background:var(--yel);color:#141414;border-color:var(--yel);outline:3px solid var(--yel);outline-offset:5px}
+.stn.done i{background:var(--grn);border-color:var(--grn);color:#fff}
+.big{display:flex;align-items:center;gap:clamp(12px,3vw,32px)}
+.big b{font:700 clamp(44px,6vw,76px)/1 "Schibsted Grotesk",sans-serif;font-variant-numeric:tabular-nums;min-width:2ch}
+.big span{color:var(--sub);font-size:clamp(15px,1.6vw,20px)}
+.big .bar{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.big .bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .4s}
+.big em{font-style:normal;font-weight:700;color:var(--grn);font-size:20px;min-width:3.5ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);min-height:0}
+.cols h4{margin:0 0 16px;font-size:21px;font-weight:500;color:var(--sub)}
+.gr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.gr span{font-size:15px}
+.trk{position:relative;height:24px;border-radius:8px;background:var(--card)}
+.trk .slot{position:absolute;top:0;bottom:0;box-sizing:border-box;border-radius:8px;border:1.5px dashed var(--line)}
+.iss{display:grid;gap:10px}
+.iss .slot{height:62px;border-radius:12px;border:1.5px dashed var(--line)}
+.br.landed span{opacity:0}
+.cap{margin:-6px 0 0;min-height:1.6em;text-align:center;font-size:clamp(16px,1.8vw,21px);font-weight:600;color:var(--yel)}
+.scope{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.scope span{padding:7px 14px;border-radius:999px;background:rgb(23 163 93/.16);color:#7ee2ae;font-size:14px;font-weight:600;opacity:0;scale:.6;transition:opacity .4s,scale .4s cubic-bezier(.22,1,.36,1)}
+.scope span.on{opacity:1;scale:1}
+.it.pop{animation:pop2 .55s ease-out}
+@keyframes pop2{40%{scale:1.05}100%{scale:1}}
+.al.ok::after{content:"✓";position:absolute;inset-inline-end:14px;top:50%;translate:0 -50%;font-size:24px;font-weight:700;animation:tick .45s cubic-bezier(.22,1,.36,1)}
+@keyframes tick{from{scale:0}}
+#stamp{position:fixed;left:50%;top:50%;z-index:12;translate:-50% -50%;rotate:-8deg;border:6px solid var(--grn);color:var(--grn);border-radius:18px;padding:16px 34px;font:700 clamp(34px,6vw,64px)/1.1 "Schibsted Grotesk","IBM Plex Sans Arabic",sans-serif;background:rgb(21 19 15/.85);opacity:0;scale:2.2;pointer-events:none;transition:opacity .25s,scale .35s cubic-bezier(.22,1,.36,1)}
+#stamp.on{opacity:1;scale:1}
+body.done #stamp{display:none}
+@media (max-width:760px){#board{inset:58px 10px 10px;gap:12px}.cols{grid-template-columns:1fr;gap:14px;align-content:start;flex:none}.cols h4{margin-bottom:8px;font-size:15px}.stn{font-size:11px}.stn i{width:34px;height:34px;font-size:14px}.pl::before,#plFill{top:15px}.iss{gap:6px}.iss .slot{height:46px}.gr{grid-template-columns:64px minmax(0,1fr);gap:8px}.gr span{font-size:12px}.trk{height:18px}}
+</style>
+<div id="board" aria-hidden="true">
+  <div class="bh"><h3 data-k="sortH"></h3><span data-k="sortSub"></span></div>
+  <div class="pl"><div id="plFill"></div>
+    <div class="stn" id="stn1"><i>1</i><span data-k="sn1"></span></div>
+    <div class="stn" id="stn2"><i>2</i><span data-k="sn2"></span></div>
+    <div class="stn" id="stn3"><i>3</i><span data-k="sn3"></span></div>
+    <div class="stn" id="stn4"><i>4</i><span data-k="sn4"></span></div>
+    <div class="stn" id="stn5"><i>5</i><span data-k="sn5"></span></div>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="big"><b id="bigN"></b><span id="bigL"></span><div class="bar"><i id="bigBar"></i></div><em id="bigPct"></em></div>
+  <div class="cols">
+    <div><h4 data-k="timeline"></h4><div class="gr">
+      <span data-k="g1"></span><div class="trk"><div class="slot" id="t-g1" style="inset-inline-start:0;width:24%"></div></div>
+      <span data-k="g2"></span><div class="trk"><div class="slot" id="t-g2" style="inset-inline-start:18%;width:32%"></div></div>
+      <span data-k="g3"></span><div class="trk"><div class="slot" id="t-g3" style="inset-inline-start:42%;width:36%"></div></div>
+      <span data-k="g4"></span><div class="trk"><div class="slot" id="t-g4" style="inset-inline-start:74%;width:14%"></div></div>
+      <span data-k="g5"></span><div class="trk"><div class="slot" id="t-g5" style="inset-inline-start:86%;width:14%"></div></div>
+    </div></div>
+    <div><h4 data-k="issues"></h4><div class="iss"><div class="slot" id="t-a1"></div><div class="slot" id="t-a2"></div><div class="slot" id="t-a3"></div><div class="slot" id="t-a4"></div></div></div>
+  </div>
+</div>
+
+<style>
+#cv{display:none;opacity:0;transition:opacity .8s}
+body.done #cv{display:block}body.done :is(#stage,#board,#toasts){display:none}
+#cv.show{opacity:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(clamp(16px,4vw,40px),env(safe-area-inset-left)) 0 max(clamp(16px,4vw,40px),env(safe-area-inset-right))}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rep{background:#141414;color:#f3efe6;padding:clamp(40px,6vw,72px) 0 clamp(36px,5vw,56px)}
+.rep .wrap{display:grid;gap:22px}
+.rephd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:15px;color:#b3ada2}
+.toast{background:#0f7a44;color:#fff;font-weight:700;font-size:14px;padding:6px 16px;border-radius:999px;margin-inline-start:auto}
+.rephero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
+.rephero>div:first-child{display:grid;gap:10px;flex:1 1 520px}
+.rep h1{font-size:clamp(52px,8vw,104px);letter-spacing:-.04em;line-height:1.05}
+[dir=rtl] .rep h1{letter-spacing:0}
+.role{font-size:clamp(20px,2.4vw,28px);font-weight:600}
+.tagl{font-size:18px;color:#b3ada2;max-width:60ch;margin:0}
+.sw{margin:0;font-size:16px;font-weight:600;background:#211e19;border:1px solid #37322a;border-radius:12px;padding:12px 16px;justify-self:start;max-width:70ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+/* critique round 2 */
+.idl{margin:0;font-size:15px;color:var(--sub)}.idl b{color:var(--ink)}
+.cvlink{min-height:44px;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0 12px}
+.it.nm{z-index:2}
+.cvd-cp{min-height:36px;padding:0 12px;font-size:13px}
+.again{text-align:center;margin:-40px 0 48px}
+.lnk{min-height:44px;border:0;background:none;color:var(--sub);font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0 12px}
+.lnk:hover{color:var(--ink)}
+.card{border-top:4px solid var(--grn)}
+.card .iid{font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);letter-spacing:.02em}
+.tk h3 .cnt{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-inline-start:8px;border-radius:999px;background:var(--line);font-size:14px;vertical-align:middle}
+.ms .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ms .bar i{display:block;height:100%;border-radius:4px}
+[dir=rtl] .gp li::before{content:counter(g,arabic-indic)}
+body.ordering #board{bottom:88px}
+@media (max-width:640px){body.done .rephd{padding-inline-end:64px}}
+
+/* closure-report arrival: numbers settle, then the status is stamped */
+.toast.stampin{animation:stampin .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes stampin{from{opacity:0;transform:scale(1.5) rotate(-6deg)}to{opacity:1;transform:none}}
+.cards.tick .ok{animation:okin .35s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes okin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.btn{transition:background-color .15s,color .15s,border-color .15s,transform .12s}
+.btn:active{transform:scale(.97)}
+@media (hover:hover){.btn:not(.k):hover{background:color-mix(in srgb,currentColor 10%,transparent)}.btn.k:hover{filter:brightness(1.12)}}
+#gcPanel h3{animation:pop .3s cubic-bezier(.16,1,.3,1) backwards}
+@media (prefers-reduced-motion:reduce){.toast.stampin{animation-name:fadein}.cards.tick .ok{animation-name:fadein}@keyframes fadein{from{opacity:0}}}
+
+.rep .btn.k{background:var(--yel);color:#141414;border-color:var(--yel)}
+.kpi{padding-block:48px 8px;display:grid;gap:14px}
+.kpi h2{font-size:18px;font-weight:600;color:var(--sub);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink)}
+.stat{padding:22px 28px;display:grid;gap:6px;align-content:start;font-size:17px}
+.stat+.stat{border-inline-start:1px solid var(--line)}
+.stat:first-child{padding-inline-start:0}
+.stat b{font:800 clamp(44px,6vw,64px)/1 "Schibsted Grotesk",sans-serif}
+@media (max-width:760px){.stats{grid-template-columns:1fr}.stat{padding:18px 0}.stat+.stat{border-inline-start:0;border-top:1px solid var(--line)}}
+</style>
+<main id="cv">
+  <header class="rep"><div class="wrap">
+    <div class="rephd"><span data-k="repT"></span><span aria-hidden="true">·</span><span data-k="repP"></span><span class="toast" id="toastDone"></span></div>
+    <div class="rephero">
+      <div><h1 data-k="name"></h1><div class="role" data-k="role"></div><p class="tagl" data-k="tagline"></p></div>
+    </div>
+    <p class="sw" id="sw"></p>
+  </div></header>
+  <nav class="qnav" aria-label="Sections"><div class="wrap">
+    <a href="#issues" data-k="h2a"></a><a href="#got" data-k="gotH"></a><a href="#toolkit" data-k="tkH"></a><a href="#contact" data-k="nvPlan"></a>
+    <button class="qcv" type="button" data-k="qcv"></button><a class="pri" href="#contact" data-k="talk"></a>
+  </div></nav>
+  <div class="wrap kpi">
+    <h2 data-k="kpiH"></h2>
+    <div class="stats">
+      <div class="stat"><b data-k="sv1">10+</b><span data-k="st1"></span></div>
+      <div class="stat"><b data-k="sv2">360°</b><span data-k="st2"></span></div>
+      <div class="stat"><b data-k="sv3">16</b><span data-k="st3"></span></div>
+    </div>
+  </div>
+
+<style>
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:10px}
+section .lead{color:var(--sub);margin:0 0 28px;max-width:60ch}
+.qnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.qnav .wrap{display:flex;gap:8px;align-items:center;padding-block:10px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.qnav .wrap::-webkit-scrollbar{display:none}
+.qnav a,.qnav button{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,background-color .15s}
+@media (hover:hover){.qnav a:hover,.qnav button:hover{border-color:var(--ink)}}
+.qnav .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-inline-start:auto}
+#cv section,#contact{scroll-margin-top:76px}
+html{scroll-behavior:smooth}
+[dir=rtl] .stat b[data-k=sv2]{direction:ltr;text-align:right}
+.rep{border-bottom:1px solid var(--line)}
+@media (max-width:1400px){.qnav{padding-inline-end:128px}}
+@media (max-width:640px){.qnav{padding-inline-end:108px}.qnav .wrap{padding-inline-end:8px}.qnav a,.qnav button{font-size:14px;padding:0 14px}}
+section h2 small.sub{display:block;margin:8px 0 0;font-size:18px;font-weight:500}
+section h2 small{font-size:17px;font-weight:400;color:var(--sub);margin-inline-start:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 28px;display:grid;gap:16px;align-content:start}
+.card .top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.card .ok{margin-inline-start:auto;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--grn) 16%,transparent);color:light-dark(#0f7a44,#5fd496);font-size:13px;font-weight:700}
+.card h3{font-size:24px;line-height:1.35}
+.card dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 16px;margin:0;font-size:16px;line-height:1.6}
+.card dt{font-weight:700}.card dd{margin:0}
+.card dt.p{color:light-dark(#c4291f,#ff7a70)}.card dt.a{color:light-dark(#8a6d00,#ffd84a)}.card dt.r{color:light-dark(#0f7a44,#5fd496)}
+@media (max-width:860px){.cards{grid-template-columns:1fr}.card dl{grid-template-columns:1fr;gap:2px}.card dd{margin-bottom:8px}}
+</style>
+  <section id="issues"><div class="wrap">
+    <h2><span data-k="h2a"></span><small class="sub" data-k="leada"></small></h2>
+    <div class="cards" id="cards"></div>
+  </div></section>
+
+<style>
+.got{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
+#gcBtns{display:grid;gap:10px}
+#gcBtns button{min-height:52px;text-align:start;padding:12px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;transition:background .2s,border-color .2s}
+#gcBtns button:hover{border-color:var(--ink)}
+#gcBtns button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);display:grid;gap:18px;min-height:100%}
+.gp h3{font-size:clamp(22px,2.6vw,30px)}
+.gp ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:g}
+.gp li{counter-increment:g;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;font-size:17px;animation:pop .4s ease-out backwards}
+.gp li::before{content:counter(g);width:40px;height:40px;border-radius:50%;background:var(--yel);color:#141414;display:grid;place-items:center;font:700 18px "Schibsted Grotesk",sans-serif}
+.gp .res{margin:0;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--grn) 14%,transparent);font-weight:700;font-size:17px;animation:pop .4s ease-out backwards}
+.gp .res::before{content:"✓ ";color:var(--grn)}
+.gp a{justify-self:start}
+@media (max-width:760px){.got{grid-template-columns:1fr}#gcBtns{grid-template-columns:1fr 1fr}#gcBtns button{font-size:14px;padding:10px 12px}}
+</style>
+  <section id="got"><div class="wrap">
+    <h2 data-k="gotH"></h2>
+    <p class="lead" data-k="gotLead"></p>
+    <div class="got">
+      <div id="gcBtns" role="group"></div>
+      <div class="gp" id="gcPanel" aria-live="polite"></div>
+    </div>
+  </div></section>
+
+<style>
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tk div{display:grid;gap:12px;align-content:start;padding-top:16px;border-top:2px solid var(--ink)}
+.tk h3{font-size:24px}
+.tk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tk li{padding:6px 12px;border-radius:999px;border:1.5px solid var(--ink);font-size:14px;font-weight:600}
+.edu{margin:18px 0 0;font-size:15px;color:var(--sub)}
+@media (max-width:860px){.tk{grid-template-columns:1fr}}
+</style>
+  <section id="toolkit"><div class="wrap">
+    <h2 data-k="tkH"></h2>
+    <p class="lead" data-k="tkLead"></p>
+    <div class="tk" id="tk"></div>
+    <p class="edu" data-k="edu"></p>
+  </div></section>
+
+
+
+<style>
+.next{margin:24px auto 64px;border:2px dashed var(--ink);border-radius:28px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.next>div:first-child{display:grid;gap:14px}
+.tag{justify-self:start;padding:4px 14px;border-radius:999px;background:var(--yel);color:#141414;font-size:14px;font-weight:700}
+.next h2{font-size:clamp(32px,4vw,44px);line-height:1.2}
+.next p{margin:0;color:var(--sub);font-size:17px}
+.next .cl{font-size:15px;line-height:1.9}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ms div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start;font-size:15px;line-height:1.6}
+.ms b{font-size:20px}
+@media (max-width:900px){.next{grid-template-columns:1fr;gap:24px}.ms{grid-template-columns:1fr}}
+/* adapt: tablet two-up, phone thumb-friendly actions, no hover-only cues */
+@media (min-width:761px) and (max-width:1023px){.next{grid-template-columns:1fr}.ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.rep .acts .btn,.next .acts .btn{flex:1 1 100%;justify-content:center;min-height:52px}.rephd{font-size:13px}.toast{margin-inline-start:0}.card{padding:20px}.card h3{font-size:21px}#gcBtns button{min-height:56px}}
+@media (max-height:500px) and (orientation:landscape){#who span,#who b{display:none}#who{padding:3px!important;border:0;background:none}#meter{display:none}#hud{padding-block:8px}.rep{padding:28px 0}.rep h1{font-size:48px}#cta{width:min(50vw,420px);gap:6px}#cta p{font-size:12px}#go{min-height:52px;padding:12px 22px;font-size:18px}.st{width:104px;height:84px;font-size:13px;padding:9px}.al{width:180px;font-size:12px;padding:8px 10px}.al small{display:none}.ch,.em{display:none}.nm{font-size:clamp(44px,8vw,80px)}.br{height:24px;font-size:11px}}
+
+</style>
+  <div class="wrap"><section class="next" id="contact" style="border-top:2px dashed var(--ink)">
+    <div>
+      <span class="tag" data-k="pending"></span>
+      <h2 data-k="nxH"></h2>
+      <p data-k="nxP"></p>
+      <div class="acts"><a class="btn k" href="mailto:shouqalkanhal@gmail.com" data-k="approve"></a><a class="btn" href="https://www.linkedin.com/in/shouqalkanhal" target="_blank" rel="noopener">LinkedIn</a></div>
+      <p class="cl"><span data-k="mailL"></span> <b dir="ltr">shouqalkanhal@gmail.com</b> <button class="btn cvd-cp" id="cpy" type="button" data-k="copyT"></button><br><span data-k="liL"></span> <b dir="ltr">linkedin.com/in/shouqalkanhal</b></p>
+      <div class="acts"><button class="btn qcv" type="button" data-k="qcv"></button></div>
+    </div>
+    <div><h3 data-k="msH" style="font-size:22px;margin-bottom:12px"></h3><div class="ms" id="chMs"></div></div>
+  </section></div>
+  <p class="again"><button class="lnk undo" type="button" data-k="undo"></button></p>
+</main>
+<style>
+#cvd{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;background:#fffdf7;color:#141414;box-shadow:0 30px 80px rgb(0 0 0/.4)}
+#cvd::backdrop{background:rgb(0 0 0/.55)}
+#cvd .bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:#fffdf7;border-bottom:1px solid #e4dfd3}
+#cvd .bar button{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid #141414;background:none;font-weight:700}
+#cvd article{padding:clamp(20px,4vw,40px);display:grid;gap:18px;font-size:15px;line-height:1.55}
+#cvd h2{font-size:clamp(28px,4vw,40px)}
+#cvd h3{font-size:24px;border-bottom:2px solid #141414;padding-bottom:6px;margin-top:6px}
+#cvd h4{margin:0;font-size:19px}
+#cvd ul{margin:6px 0 0;padding-inline-start:20px}
+#cvd p{margin:0}
+#cvd .m{color:#5b5953}
+</style>
+<dialog id="cvd" dir="ltr" lang="en">
+  <div class="bar"><b>Shouq Alkanhal · CV</b><button type="button" id="cvx" aria-label="Close">✕</button></div>
+  <article>
+    <div><h2>Shouq Alkanhal</h2><p class="m">Project Management Specialist · IT Project Management · Riyadh, Saudi Arabia</p><p class="m">shouqalkanhal@gmail.com · linkedin.com/in/shouqalkanhal</p></div>
+    <p>Project Coordinator with a strong foundation in software engineering and hands-on Agile delivery experience. Skilled in managing multiple construction and operational projects, coordinating cross-functional teams, and driving on-time, scalable delivery.</p>
+    <h3>Experience</h3>
+    <div><h4>Namq Company · Project Coordinator</h4><p class="m">Riyadh · Nov 2025 – Present</p><ul>
+      <li>Coordinated 10+ concurrent construction and operational projects, keeping scope and timeline aligned by building a centralized tracking system and standardized status reporting.</li>
+      <li>Led communication between stakeholders, consultants and internal teams, resolving issues and maintaining project flow.</li>
+      <li>Reduced issue-resolution turnaround by 20% by serving as the single point of communication and escalating blockers early.</li>
+      <li>Tracked progress and risks, supporting on-time delivery of key milestones; maintained structured project documentation and reporting.</li></ul></div>
+    <div><h4>Waseel Company · Software Engineer Intern</h4><p class="m">Riyadh · Jun 2024 – Aug 2024</p><ul>
+      <li>Developed and optimized responsive web apps using React.js and JavaScript; integrated and debugged RESTful APIs.</li>
+      <li>Collaborated in Agile teams (stand-ups, sprint planning, code reviews) and managed repositories via GitHub.</li></ul></div>
+    <h3>Education</h3>
+    <div><h4>Prince Sattam Bin Abdulaziz University · B.S. Computer Science</h4><p class="m">Alkharj · Sep 2019 – Aug 2024 · FYP1 First Place, Computer Science category (Dec 2023)</p></div>
+    <h3>Skills</h3>
+    <p><b>Project &amp; delivery:</b> Agile &amp; Scrum, stakeholder coordination, timeline &amp; milestone tracking, risk &amp; issue management, reporting</p>
+    <p><b>Technical:</b> JavaScript, React.js, HTML/CSS, Tailwind, Node.js, REST APIs, SQL, Jira, Git/GitHub, Postman, Figma</p>
+    <p><b>Collaboration:</b> cross-functional coordination, technical &amp; business bridging, problem-solving &amp; decision support</p>
+    <h3>Projects</h3>
+    <div><h4>Startup Arena · React, Tailwind, Node.js, MongoDB, Zoom API</h4><ul><li>Interactive platform where founders share ideas and gather community feedback; ideas with 100+ upvotes advance to a Featured Stage for investor visibility.</li><li>In-app scheduling and live, recorded investor meetings through the Zoom API.</li></ul></div>
+    <div><h4>Fikrat · React, MockAPI, role-based access, Tailwind CSS</h4><ul><li>Multi-role web app for managing graduation projects, with admin, student and teacher dashboards.</li><li>Idea submission and approval, domain-validated account creation and team assignment.</li></ul></div>
+    <h3>Courses &amp; volunteering</h3>
+    <p>Tuwaiq Academy: JavaScript Bootcamp (Jul 2025), Front-End Development with React (Apr 2025), Software as a Service (Feb 2025), Software Development Lifecycle / Scrum (Jan 2025) · Meta: Programming with JavaScript (2024)</p>
+    <p>MASAR · Web Development Volunteer (Mar 2025 – Mar 2026) · Languages: Arabic, English</p>
+  </article>
+</dialog>
+
+<script>
+{
+const D={
+en:{cap1:'First things first: who owns what?',cap2:'Every phase gets a time and an owner.',cap3:'Solving them one by one.',cap4:'Delay stopped ✓',cap5:'Done. Meet Shouq 👇',sc1:'✓ Every task has an owner',sc2:'✓ The vendor has a date',sc3:'✓ One fixed weekly meeting',sc4:'✓ One known latest version',stampT:'✓ Done · 0 issues',sortH:'Sorting the chaos…',sortSub:'Shouq is on it',bigL:'issues left of {n}',sn1:'Initiate',sn2:'Plan',sn3:'Execute',sn4:'Monitor',sn5:'Close',gotH:'Got chaos?',gotLead:'Pick what’s happening in your project. Here’s exactly what I’d do.',gotCta:'Sounds like your project? Let’s talk →',
+gc:[{t:'The team keeps missing deadlines',s:['Sit with each person and agree on a date they actually believe in.','Break big tasks into small ones with a weekly check-in.','Follow up two days before every deadline, not after it.','If something is slipping, raise it early with a new plan, not an excuse.'],r:'Deadlines become promises people made themselves.'},
+{t:'The client keeps changing requests',s:['Write down what we agreed on and get it confirmed.','Log every new request as a change, with its effect on time and cost.','Let the client choose: add it now and move the date, or keep it for the next phase.','Keep them updated so they feel heard, not ignored.'],r:'Changes still happen, but nobody gets surprised.'},
+{t:'Nobody reads the reports',s:['Ask each reader which decision the report should help them make.','Cut it to one page: status, risks, and what I need from you.','Colours that say it all: green, amber, red.','Send it at the same time every week.'],r:'A shorter report that people actually read and answer.'},
+{t:'Lots of meetings, few decisions',s:['No agenda, no meeting.','Invite only the people who need to decide.','End every meeting with: who does what, by when.','Send the minutes the same day.'],r:'Fewer meetings, more decisions.'},
+{t:'Approvals are stuck',s:['Find out exactly who signs and what they need to see.','Prepare everything in one package, so there’s no back and forth.','Follow up on a fixed rhythm: polite, but persistent.','If it’s still stuck, escalate early and show the impact on the schedule.'],r:'Approvals move, because someone owns them.'},
+{t:'Nobody knows who owns what',s:['Put every task in one place.','Give each task one owner: a name, not a department.','A simple RACI, so everyone knows who decides and who just needs to know.','Review it every week, because things change.'],r:'“Who owns this??” finally has an answer.'}],
+level:'Chaos level',delayL:'Project delay',ontrack:'On track ✓',status:'status: CHAOS · {n} open issues',go:'Assign Shouq to this project →',warn:'warning: things will get organized · or try fixing it yourself (drag the notes)',hint:'Need help? Assign Shouq ↑',
+p1:'1 · Initiate',p2:'2 · Plan',p3:'3 · Execute',p4:'4 · Monitor',p5:'5 · Close',scope:'Scope',timeline:'Timeline',issues:'Issues',w1:'Week 1',w2:'Week 4',w3:'Week 8',w4:'Delivery',
+s1:'who owns this??',s2:'someone call the vendor!!!',s3:'meeting moved… AGAIN',s4:'which drawing is the latest??',
+a1:'SEVEN: “we don’t love the design” 😬',a1n:'client feedback',a1ok:'Design revised with SEVEN → approved',
+a2:'Dept. task due TODAY · status: “not started”',a2n:'deadline: today',a2ok:'Followed up until it was delivered',
+a3:'Approval still pending… day 21 ⏳',a3n:'waiting on sign-off',a3ok:'Chased the approval → signed off',
+a4:'Manager: out of office 🌴 · deadline is coming',a4n:'you’re in charge now',a4ok:'Ran both projects solo → delivered',solved:'solved by Shouq',
+x:['Scope creep: “just one more small thing”','Two teams booked the same site visit','Supplier sent the wrong item','Nobody updated the tracker since Sunday','Finance: “which PO is this?”','Handover checklist: missing','Inspection moved to tomorrow morning','Printer out of ink (also urgent)'],
+e1:'RE: RE: FW: RE: URGENT',e1n:'from: everyone · to: nobody',n1:'47 unread messages',
+g1:'Initiate',g2:'Plan',g3:'Execute',g4:'Monitor',g5:'Close',c1:'Jira',c2:'16',c3:'Computer Science',c4:'Agile',c5:'Stakeholders',
+nm1:'SHOUQ ALK',nm2:'ANHAL',
+toasts:['Colleague: “sending it in 5 minutes” (2 hours ago)','Mall management: please resubmit the drawings','Calendar: 3 meetings at 10:00','Group chat: 112 new messages','Reminder: the deadline is Thursday','Vendor: “next week, inshallah”'],
+ringing:'calling…',missed:'missed calls: {n}',decline:'Decline',answer:'Answer',
+callers:[{n:'Client',a:'C',lines:['“So… are we still on time?”','“Can we change the color? Just a little.”','“I sent you an email. Did you see my email?”','“Who is my point of contact again?”','“Quick question, it’ll take 5 minutes.” (it won’t)']},
+{n:'Manager',a:'M',lines:['“Quick update before my 2 o’clock?”','“Why am I hearing about this from someone else?”','“Send me the status. In one slide.”','“I’m on leave tomorrow… you’ve got this, right?”']},
+{n:'Colleague',a:'Co',lines:['“Which version of the file are we using?”','“Did you see my WhatsApp? And my email? And my Teams?”','“Is the meeting still on, or…?”','“Wait, I thought YOU were handling that.”']},
+{n:'Vendor',a:'V',lines:['“The shipment left… just not all of it.”','“That item is out of stock. Can we send something similar?”','“Delivery is next week, inshallah.”','“Who do I send the invoice to?”']}],
+toast:'Status: complete ✓ · {n} issues resolved',
+sw:(a,n,b,t,sk,f)=>sk?`⏩ You skipped ahead. All ${t} issues got solved anyway.`:(+a>+b?`⏱ You lived with the chaos for ${a}s${n?` and tried to fix it yourself ${n} ${n===1?'time':'times'}`:''}. Shouq sorted all ${t} issues in ${b}s.`:`⏱ Shouq sorted all ${t} issues in ${b}s.`),whoN:'Shouq Alkanhal',idT:'· Project Management Specialist',cvLink:'or go straight to the CV',nvPlan:'My 90-day plan',liL:'LinkedIn:',copyT:'Copy email',copiedT:'Copied ✓',srDone:'Project closed. Shouq Alkanhal’s CV.',skipTitle:'Shortcut: Esc',whoT:'',jumpT:'Skip to CV',skipT:'Skip →',srIntro:'Shouq Alkanhal, interactive CV. The page opens as a chaotic project. Press the button to watch it get organised, or use Skip to CV.',sv1:'10+',sv2:'360°',sv3:'16',
+
+name:'Shouq Alkanhal',role:'Project Management Specialist',tagline:'Most projects don’t fail in execution. They fail because nobody knows the real status. I make sure everyone does.',
+st1:'projects coordinated at the same time',st2:'communication and coordination across every party and stakeholder',st3:'branch openings delivered in 12 months',talk:'Contact me',undo:'↺ Bring the chaos back',
+h2a:'What Shouq solved',leada:'Issue log',done:'Done ✓',sP:'Problem',sA:'What I did',sR:'Result',
+repT:'Project closure report',repP:'Project: Shouq Alkanhal',kpiH:'Project KPIs',nxH:'Project Management Specialist on your team',nxP:'Goal: every task has an owner, everything runs on a schedule, and nothing gets ignored.',
+sto:[['“We don’t like the design” from SEVEN','The client didn’t like the design, with execution right around the corner.','Collected their feedback and coordinated the revision with the design team.','Design revised and approved.'],['A department missed its deadline','Another department’s task was late, and everything after it was stuck.','Followed up closely and agreed a clear new date.','Task delivered, schedule back on track.'],['The approval dragged on','The approval was stuck, and the project couldn’t move without it.','Followed up with every party until nothing was missing.','Approval issued, project moved on.'],['Manager on leave, opening day close','My manager went on leave with two projects heading to opening.','Ran both projects in full.','We made the opening.']],story:'Issue',pending:'Next project · pending your approval',
+msH:'Milestones',ms:[['Day 30','Learn the portfolio, the people and the tools. One tracker for every active project.'],['Day 60','Weekly status and risk reviews running. A first dashboard for management.'],['Day 90','Owning projects end to end, plus one process improvement or automation.']],approve:'Approve → email me for an interview',mailL:'Email:',qcv:'Quick CV',tkH:'My toolkit',tkLead:'What I actually run projects with, plus a Computer Science background so I speak tech too.',edu:'B.S. Computer Science, Prince Sattam Bin Abdulaziz University',tk:[['How I keep projects moving',['One group per project with every party in it','Daily follow-up, escalation by email','Teams meetings & Outlook','A tracker of every task and its owner','Regular status updates for management']],['Method',['Agile & Scrum','Timeline & milestones','Risk & issue log','Clear ownership (RACI)','Stakeholder coordination']],['Tech background',['Computer Science','Jira','SQL','Git','React & APIs','Figma']]],other:'عربي'},
+ar:{cap1:'أول شي: مين المسؤول عن وش؟',cap2:'كل مرحلة لها وقت ومسؤول',cap3:'نحلها وحدة وحدة',cap4:'التأخير وقف ✓',cap5:'تم. هذي شوق 👇',sc1:'✓ كل مهمة لها مسؤول',sc2:'✓ المورد عنده موعد',sc3:'✓ اجتماع أسبوعي ثابت',sc4:'✓ نسخة وحدة معروفة',stampT:'✓ تم · ٠ مشاكل',sortH:'الحوسة تترتب…',sortSub:'المشروع صار عند شوق',bigL:'مشكلة باقية من {n}',sn1:'البداية',sn2:'التخطيط',sn3:'التنفيذ',sn4:'المتابعة',sn5:'القفلة',gotH:'عندك فوضى؟',gotLead:'اختار وش اللي صاير في مشروعك، وأقولك بالضبط وش بسوي.',gotCta:'يشبه مشروعك؟ خلنا نسولف ←',
+gc:[{t:'الفريق ما يلتزم بالمواعيد',s:['أجلس مع كل واحد ونتفق على موعد هو نفسه مقتنع فيه.','أقسم المهام الكبيرة لمهام صغيرة، وكل أسبوع نشيك.','أتابع قبل الموعد بيومين، مو بعده.','لو شي بيتأخر، نرفعه بدري ومعه خطة بديلة، مو عذر.'],r:'المواعيد تصير وعود هم قطعوها على نفسهم.'},
+{t:'العميل كل شوي يغير طلباته',s:['أكتب اللي اتفقنا عليه وآخذ عليه موافقة.','أي طلب جديد أسجله كطلب تغيير، وأوضح وش يأثر على الوقت والتكلفة.','العميل يختار: نضيفه الحين ونأخر الموعد، أو نخليه للمرحلة الجاية.','أحدّثه أول بأول عشان يحس إنه مسموع.'],r:'التغيير يصير، بس بدون مفاجآت.'},
+{t:'تقارير محد يقراها',s:['أسأل كل واحد: وش القرار اللي تبي التقرير يساعدك فيه؟','أختصره في صفحة وحدة: الوضع، والمخاطر، ووش أحتاج منكم.','ألوان توضح كل شي: أخضر، أصفر، أحمر.','يوصل نفس الوقت كل أسبوع.'],r:'تقرير أقصر… والناس تقراه وترد عليه.'},
+{t:'اجتماعات كثير وقرارات قليلة',s:['بدون أجندة؟ ما فيه اجتماع.','أعزم بس اللي لهم علاقة بالقرار.','كل اجتماع يخلص بـ: مين يسوي وش، ومتى.','المحضر يوصل نفس اليوم.'],r:'اجتماعات أقل، وقرارات أكثر.'},
+{t:'الموافقات عالقة',s:['أعرف بالضبط مين يوقّع ووش يحتاج يشوف.','أجهز كل شي في ملف واحد عشان ما يصير رايح جاي.','أتابع بشكل منتظم، بأدب بس بإصرار.','لو علقت، أصعّدها بدري وأوضح أثرها على الجدول.'],r:'الموافقات تمشي، لأن فيه أحد ماسكها.'},
+{t:'محد يعرف وش عليه',s:['أجمع كل المهام في مكان واحد.','كل مهمة لها مسؤول واحد، باسمه، مو «القسم».','مصفوفة RACI بسيطة: مين يقرر ومين بس يدري.','نراجعها كل أسبوع لأن الأمور تتغير.'],r:'«هذا مين مسؤول عنه؟؟» أخيراً صار له جواب.'}],
+level:'الفوضى وصلت',delayL:'المشروع متأخر',ontrack:'ماشي تمام ✓',status:'الوضع: فوضى · {n} مشكلة معلّقة',go:'عطوا المشروع لشوق ←',warn:'تراها بتترتب · أو جرّب ترتبها بنفسك (اسحب الأوراق)',hint:'شكلك تعبت 😅 عطها لشوق ↑',
+p1:'١ · البداية',p2:'٢ · التخطيط',p3:'٣ · التنفيذ',p4:'٤ · المتابعة',p5:'٥ · القفلة',scope:'وش المطلوب',timeline:'الجدول',issues:'المشاكل',w1:'أول أسبوع',w2:'الأسبوع ٤',w3:'الأسبوع ٨',w4:'التسليم',
+s1:'هذا مين مسؤول عنه؟؟',s2:'أحد يدق على المورد!!!',s3:'الاجتماع تأجل… للمرة الثالثة',s4:'وين آخر نسخة؟؟',
+a1:'سفن: «التصميم ما عجبنا» 😬',a1n:'العميل معلّق',a1ok:'عدّلنا التصميم مع سفن ← وعجبهم',
+a2:'مهمة قسم موعدها اليوم · وللحين ما بدوا',a2n:'الموعد: اليوم!',a2ok:'لاحقتهم لين سلّموها',
+a3:'التعميد للحين ما طلع… اليوم ٢١ ⏳',a3n:'ننتظر التوقيع',a3ok:'تابعت التعميد لين طلع',
+a4:'المدير: في إجازة 🌴 · والتسليم قرّب',a4n:'الحين كله عليك',a4ok:'مسكت المشروعين كاملين لين التسليم',solved:'حلّتها شوق',
+x:['زحف النطاق: «بس شي صغير زيادة»','فريقين حجزوا نفس زيارة الموقع','المورد أرسل الصنف الغلط','محد حدّث ملف المتابعة من يوم الأحد','المالية: «هذا أمر شراء وش؟»','قائمة التسليم: ضايعة','الفحص تقدّم لبكرة الصبح','الطابعة خلص حبرها (وبعد عاجل)'],
+e1:'رد: رد: إعادة توجيه: عاجل',e1n:'من: الكل · إلى: ولا أحد',n1:'٤٧ رسالة ما انقرت',
+g1:'البداية',g2:'التخطيط',g3:'التنفيذ',g4:'المتابعة',g5:'القفلة',c1:'Jira',c2:'١٦',c3:'علوم الحاسب',c4:'Agile',c5:'أصحاب المصلحة',
+nm1:'شوق الكـ',nm2:'ـنهل',
+toasts:['زميل: «دقايق وأرسله» (من ساعتين)','المول: رجّعوا أرسلوا المخططات','التقويم: ٣ اجتماعات كلها الساعة ١٠','القروب: ١١٢ رسالة جديدة','تذكير: التسليم يوم الخميس','المورد: «الأسبوع الجاي إن شاء الله»'],
+ringing:'يتصل…',missed:'فاتتك منه {n} مكالمات',decline:'طنّش',answer:'رد',
+callers:[{n:'العميل',a:'ع',lines:['«طيب… التسليم بموعده ولا؟»','«نقدر نغير اللون؟ شوي بس»','«أرسلت لك إيميل. شفت الإيميل؟»','«مين أكلم بخصوص مشروعي؟»','«سؤال سريع، ما ياخذ ٥ دقايق» (بياخذ)']},
+{n:'المدير',a:'م',lines:['«عطني تحديث سريع قبل اجتماعي الساعة ٢»','«ليش أسمع عن الموضوع من غيرك؟»','«أرسل لي الوضع… بسلايد وحدة»','«ترى بكرة أنا إجازة… تمشّيها صح؟»']},
+{n:'زميل',a:'ز',lines:['«أي نسخة من الملف نشتغل عليها؟»','«شفت الواتساب؟ والإيميل؟ والتيمز؟»','«الاجتماع للحين قائم ولا…؟»','«لحظة… حسبتك أنت اللي ماسك الموضوع!»']},
+{n:'المورد',a:'مو',lines:['«الشحنة طلعت… بس مو كلها»','«الصنف هذا خلص، نرسل لكم شي قريب منه؟»','«التوريد الأسبوع الجاي إن شاء الله»','«الفاتورة أرسلها لمين؟»']}],
+toast:'الحالة: مكتمل ✓ · {n} مشكلة انحلت',
+sw:(a,n,b,t,sk,f)=>sk?`⏩ تخطيت الترتيب… والـ${f(t)} مشكلة انحلت كلها.`:(+a>+b?`⏱ جلست في الفوضى ${f(a)} ثانية${n?` وحاولت ترتبها بنفسك ${f(n)} ${n===1?'مرة':'مرات'}`:''}. وشوق رتبت الـ${f(t)} مشكلة في ${f(b)} ثانية بس.`:`⏱ شوق رتبت الـ${f(t)} مشكلة في ${f(b)} ثانية.`),whoN:'شوق الكنهل',idT:'· أخصائية إدارة مشاريع',cvLink:'أو روح للسيرة مباشرة',nvPlan:'خطتي لأول ٩٠ يوم',liL:'لينكدإن:',copyT:'انسخ الإيميل',copiedT:'انتسخ ✓',srDone:'المشروع انقفل. هذي سيرة شوق الكنهل.',skipTitle:'اختصار: Esc',whoT:'',jumpT:'السيرة مباشرة',skipT:'تخطّى ←',srIntro:'سيرة شوق الكنهل التفاعلية. الصفحة تبدأ بمشروع فوضوي، اضغط الزر وشوفه يترتب، أو اختر السيرة مباشرة.',sv1:'+١٠',sv2:'٣٦٠°',sv3:'١٦',
+
+name:'شوق الكنهل',role:'أخصائية إدارة مشاريع',tagline:'أغلب المشاريع ما تفشل في التنفيذ… تفشل لأن محد يعرف وضعها الحقيقي. وأنا أتأكد إن الكل يعرف.',
+st1:'مشروع ماسكتهم بنفس الوقت',st2:'تواصل وتنسيق بين كل الأطراف وأصحاب الشأن',st3:'فرع فتحناها في سنة وحدة',talk:'تواصل معي',undo:'↺ رجّع الفوضى',
+h2a:'وش حلّت شوق؟',leada:'سجل المشاكل',done:'تم ✓',sP:'المشكلة',sA:'اللي سويته',sR:'النتيجة',
+repT:'تقرير إغلاق مشروع',repP:'المشروع: شوق الكنهل',kpiH:'مؤشرات المشروع',nxH:'أخصائية إدارة مشاريع في فريقك',nxP:'الهدف: كل مهمة لها مسؤول، وكل شي ماشي بجدول، ومحد يطنّش.',
+sto:[['«التصميم ما عجبنا» من سفن','العميل ما عجبه التصميم والتنفيذ على الأبواب.','جمعت ملاحظاتهم ونسقت التعديل مع فريق التصميم.','التصميم انعدل واعتُمد.'],['قسم ما سلّم مهمته في وقتها','مهمة قسم ثاني متأخرة، وكل شي بعدها واقف.','تابعت معهم أول بأول، ورتبنا موعد جديد واضح.','انسلمت المهمة ورجع الجدول يمشي.'],['التعميد طوّل','التعميد معلّق، والمشروع ما يقدر يتحرك بدونه.','تابعت مع كل طرف لين ما بقى شي ناقص.','التعميد طلع والمشروع كمّل.'],['المدير في إجازة والافتتاح قرّب','المدير أخذ إجازة ومشروعين على الافتتاح.','مسكت المشروعين كاملين.','وصلنا للافتتاح.']],story:'موقف',pending:'المشروع الجاي · بانتظار موافقتك',
+msH:'المراحل',ms:[['أول ٣٠ يوم','أتعرف على المشاريع والفريق والأدوات، وأسوي ملف متابعة واحد لكل المشاريع.'],['أول ٦٠ يوم','اجتماع أسبوعي نراجع فيه الوضع والمخاطر، وأول لوحة متابعة للإدارة.'],['أول ٩٠ يوم','أمسك المشاريع من أولها لآخرها، وأحسّن أو أأتمت إجراء واحد على الأقل.']],approve:'وافق ← راسلني ونحدد مقابلة',mailL:'الإيميل:',qcv:'السيرة بنظرة سريعة (EN)',tkH:'عدّتي',tkLead:'اللي أمسك فيه المشاريع فعلياً، ومعه خلفية علوم حاسب تخليني أفهم لغة التقنيين.',edu:'بكالوريوس علوم الحاسب، جامعة الأمير سطام بن عبدالعزيز',tk:[['كيف أمشّي المشاريع',['قروب لكل مشروع يجمع كل الأطراف','متابعة يومية وتصعيد بالإيميل','اجتماعات Teams ومراسلات Outlook','ملف متابعة لكل مهمة ومسؤولها','تحديث دوري للإدارة بوضع المشروع']],['الطريقة',['Agile و Scrum','الجدول والمعالم','سجل المخاطر والمشاكل','كل مهمة لها مسؤول (RACI)','التنسيق مع أصحاب المصلحة']],['خلفيتي التقنية',['علوم الحاسب','Jira','SQL','Git','React و APIs','Figma']]],other:'English'}};
+
+let lang='en';try{lang=localStorage.getItem('sa-lang')||'en'}catch(e){}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stage=$('#stage'),body=document.body;
+const A=['a1','a2','a3','a4'],G=['g1','g2','g3','g4','g5'],SN=['s1','s2','s3','s4'],CH=['c1','c2','c3','c4','c5'];
+const gcol={g1:'#2a5bea',g2:'#7a5af8',g3:'#0f7a44',g4:'#f08a24',g5:'#c9356a'};
+let spec=[...SN.map(id=>({id,c:'st'})),...A.map(id=>({id,c:'al'})),{id:'e1',c:'em'},{id:'n1',c:'nt'},...G.map(id=>({id,c:'br'})),...CH.map(id=>({id,c:'ch'})),{id:'nm1',c:'nm d'},{id:'nm2',c:'nm d'}];
+const by={};
+function make(s){const el=document.createElement('div');el.className='it '+s.c+(s.c==='st'||s.c==='al'?' drag':'')+(s.extra?' x':'');
+  if(s.extra)el.innerHTML=`<div class="in"><span data-x="${s.xi}"></span></div>`;
+  else if(s.c==='al')el.innerHTML=`<div class="in"><span data-k="${s.id}"></span><small data-k="${s.id}n"></small></div>`;
+  else if(s.c==='em')el.innerHTML=`<span data-k="e1"></span><small data-k="e1n"></small>`;
+  else el.innerHTML=`<span data-k="${s.id}"></span>`;
+  if(s.c==='br'){el.style.background=gcol[s.id];if(s.id==='g4')el.style.color='#141414';}
+  $('#decor').appendChild(el);s.el=el;by[s.id]=s;}
+spec.forEach(make);
+
+const fmtN=n=>lang==='ar'?String(n).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]).replace('.','٫'):String(n);
+let skipped=false,state='chaos',okDelay=false,level=0,attempts=0,missed=0,vsec=0,lastT=Date.now(),chaosStart=Date.now(),clickT=0,doneT=0,tickT,toastT,escT,callT,hangT,drag=null,callMode='ring',lineI=0,ci=0,missedBy=[0,0,0,0,0];
+const issues=()=>23+spec.filter(s=>s.extra).length;
+
+function paint(){const d=D[lang];const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';
+  for(const id of A){const s=by[id];s.el.querySelector('span').dataset.k=s.ok?id+'ok':id;s.el.querySelector('small').dataset.k=s.ok?'solved':id+'n';}
+  for(const el of $$('[data-k]')){const v=d[el.dataset.k];if(typeof v==='string')el.textContent=v;}
+  for(const el of $$('[data-x]'))el.textContent=d.x[+el.dataset.x];
+  $('#lang').textContent=d.other;
+  $('#status').textContent=d.status.replace('{n}',fmtN(issues()));
+  $('#toastDone').textContent=d.toast.replace('{n}',fmtN(issues()));
+  $('#sw').textContent=doneT?d.sw(Math.max(1,Math.round((clickT-chaosStart)/1000)),attempts,((doneT-clickT)/1000).toFixed(1),issues(),skipped,fmtN):'';
+  $('#cards').innerHTML=d.sto.map((x,i)=>`<article class="card"><div class="top"><span class="iid" dir="ltr">ISS-0${i+1}</span><span class="ok" style="--i:${i}">${esc(d.done)}</span></div><h3>${esc(x[0])}</h3><dl><dt class="p">${esc(d.sP)}</dt><dd>${esc(x[1])}</dd><dt class="a">${esc(d.sA)}</dt><dd>${esc(x[2])}</dd><dt class="r">${esc(d.sR)}</dt><dd>${esc(x[3])}</dd></dl></article>`).join('');
+  $('#chMs').innerHTML=d.ms.map(([t,x],i)=>`<div><b>${esc(t)}</b><span class="bar" aria-hidden="true"><i style="width:${(i+1)*33.4}%;background:${['#2a5bea','#7a5af8','#0f7a44'][i]}"></i></span><span>${esc(x)}</span></div>`).join('');
+  $('#tk').innerHTML=d.tk.map(([t,l])=>`<div><h3>${esc(t)}<span class="cnt">${fmtN(l.length)}</span></h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('#skip').title=d.skipTitle;$('#jump').title=d.skipTitle;
+  renderGot();callText();tick();}
+
+let gi=0;
+function renderGot(){const d=D[lang];$('#gcBtns').innerHTML=d.gc.map((g,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===gi}">${esc(g.t)}</button>`).join('');
+  const g=d.gc[gi];$('#gcPanel').innerHTML=`<h3>${esc(g.t)}</h3><ol>${g.s.map((x,i)=>`<li style="animation-delay:${i*130}ms">${esc(x)}</li>`).join('')}</ol><p class="res" style="animation-delay:${g.s.length*130+80}ms">${esc(g.r)}</p><a class="btn k" href="#contact">${esc(d.gotCta)}</a>`;}
+function tick(){const now=Date.now();if(state==='chaos')vsec+=(now-lastT)/1000*37*(1+level*.6);lastT=now;
+  if(okDelay){$('#dv').textContent=D[lang].ontrack;$('[data-k=delayL]').textContent='';return;}
+  $('[data-k=delayL]').textContent=D[lang].delayL;
+  let s=3*86400+4*3600+12*60+Math.floor(vsec);const dd=Math.floor(s/86400);s%=86400;
+  const p=n=>String(n).padStart(2,'0');$('#dv').textContent=fmtN(`+${dd}${lang==='ar'?'ي':'d'} ${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`);}
+function toast(){const box=$('#toasts');while(box.children.length>=(compact()?1:2))box.firstElementChild.remove();const list=D[lang].toasts;const t=document.createElement('div');t.className='toast-x';let r;do{r=Math.floor(Math.random()*list.length)}while(list.length>1&&r===toast.last);toast.last=r;t.textContent=list[r];box.appendChild(t);const p=freeSpot(t.offsetWidth,t.offsetHeight,10);if(p.hit&&compact()){t.remove();return;}t.style.left=p.x+'px';t.style.top=p.y+'px';setTimeout(()=>t.remove(),5200);}
+function toastEvery(){clearInterval(toastT);toastT=setInterval(toast,Math.max(1600,3600-level*300));}
+function timers(){clearInterval(tickT);clearInterval(escT);clearTimeout(callT);clearTimeout(hangT);lastT=Date.now();tickT=setInterval(tick,250);toastEvery();escT=setInterval(escalate,6000);dripEvery();setTimeout(toast,2600);callT=setTimeout(ring,5000);}
+
+
+// calm start: a few tasks, then one pops up at a time in a free random spot
+let dripT;
+const compact=()=>innerWidth<641||innerHeight<500;
+const capN=()=>compact()?3+Math.min(level,1):Math.min(10,Math.round(5+innerWidth*innerHeight/550000))+Math.min(level,4);
+const shownList=()=>spec.filter(q=>q.shown&&!q.c.startsWith('nm'));
+function freeSpot(w,h,pad){const W=innerWidth,H=innerHeight,c=$('#cta').getBoundingClientRect();
+  const rs=[...shownList().map(q=>({l:q.x,t:q.y,r:q.x+q.w,b:q.y+q.h})),...$$('.toast-x').map(t=>{const r=t.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}}),{l:c.left,t:c.top,r:c.right,b:c.bottom}];
+  let best=null,bestHit=1e9;
+  for(let k=0;k<80;k++){const x=Math.random()*Math.max(1,W-w),y=64+Math.random()*Math.max(1,H-h-74);
+    let hit=0;for(const r of rs){if(x<r.r+pad&&x+w>r.l-pad&&y<r.b+pad&&y+h>r.t-pad)hit++;}
+    if(hit<bestHit){best={x,y,hit};bestHit=hit;if(!hit)break;}}
+  return best;}
+function showIt(s){const el=s.el;el.style.transition='none';el.style.opacity=0;el.style.scale='.85';
+  const w=el.offsetWidth,h=el.offsetHeight,p=freeSpot(w,h,14);if(p.hit&&compact()){el.style.transition='';return false;}Object.assign(s,{x:p.x,y:p.y,w,h});
+  el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.rotate=((Math.random()*24-12)|0)+'deg';void el.offsetWidth;
+  el.style.transition='';el.classList.remove('hid');s.shown=true;s.t=Date.now();
+  requestAnimationFrame(()=>{el.style.opacity=1;el.style.scale='';});}
+function hideIt(s){s.shown=false;s.el.style.opacity=0;s.el.style.scale='.85';s.el.classList.add('hid');}
+function drip(){if(state!=='chaos')return;
+  const vis=shownList().filter(q=>!q.el.classList.contains('held'));
+  if(vis.length>=capN()){const old=vis.reduce((a,b)=>a.t<b.t?a:b);hideIt(old);old.t=Date.now();}
+  const pool=spec.filter(q=>!q.shown&&!q.c.startsWith('nm')&&getComputedStyle(q.el).display!=='none');
+  if(pool.length){pool.sort((a,b)=>(a.t||0)-(b.t||0));const pick=pool[Math.floor(Math.random()*Math.min(4,pool.length))];showIt(pick);}}
+function dripEvery(){clearInterval(dripT);dripT=setInterval(drip,Math.max(650,1400-level*130));}
+function placeRandom(s,anim){const W=innerWidth,H=innerHeight,c=$('#cta').getBoundingClientRect(),pad=24,el=s.el;
+  const w=el.offsetWidth,h=el.offsetHeight;let x,y,k=0;
+  do{x=Math.random()*Math.max(1,W-w);y=64+Math.random()*Math.max(1,H-h-74);k++}while(k<60&&x<c.right+pad&&x+w>c.left-pad&&y<c.bottom+pad&&y+h>c.top-pad);
+  Object.assign(s,{x,y,w,h});el.style.left=x+'px';el.style.top=y+'px';el.style.rotate=((Math.random()*36-18)|0)+'deg';
+  if(anim){el.classList.remove('jolt');void el.offsetWidth;el.classList.add('jolt');}}
+function scatter(){const W=innerWidth,H=innerHeight;
+  for(const s of spec){const el=s.el;el.style.transition='none';el.classList.remove('ok','landed');el.style.opacity=1;el.style.scale='';el.style.translate='0px 0px';el.style.height='';
+    el.style.width=s.c==='br'?(100+Math.random()*150|0)+'px':'';
+    if(s.id==='nm1'||s.id==='nm2'){const w=el.offsetWidth,h=el.offsetHeight;const x=s.id==='nm1'?W*.04:W-w-W*.04,y=s.id==='nm1'?H*.1:H*.66;Object.assign(s,{x,y,w,h});el.style.left=x+'px';el.style.top=y+'px';el.style.rotate=(s.id==='nm1'?-6:8)+'deg';}
+    else{placeRandom(s);s.shown=false;s.t=0;el.style.opacity=0;el.classList.add('hid');}}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>spec.forEach(s=>s.el.style.transition='')));
+  if(state==='chaos'){const first=spec.filter(q=>q.c==='st'||q.c==='al').filter(q=>!q.extra).sort(()=>Math.random()-.5).slice(0,3);first.forEach((q,i)=>setTimeout(()=>{if(state==='chaos'&&!q.shown)showIt(q);},250+i*350));}}
+
+function escalate(){if(state!=='chaos')return;level++;$('#meter b').style.width=Math.min(100,60+level*6)+'%';
+  const n=spec.filter(s=>s.extra).length;if(n<D.en.x.length){const s={id:'x'+n,c:'al',extra:true,xi:n};spec.push(s);make(s);paint();s.el.classList.add('hid');s.el.style.opacity=0;s.shown=false;s.t=0;}
+  toastEvery();dripEvery();}
+
+// the client who never stops calling
+const callCol=['#e8392f','#3366ff','#7a5af8','#f08a24','#0e9384'];
+function callText(){const t=$('#callTxt');if(!t)return;const d=D[lang],k=d.callers[ci];$('#callWho').textContent=k.n;$('#callAv').textContent=k.a;$('#callAv').style.background=callCol[ci];
+  t.textContent=callMode==='talk'?k.lines[lineI%k.lines.length]:d.ringing+(missedBy[ci]?' · '+d.missed.replace('{n}',missedBy[ci]):'');}
+function ring(){if(state!=='chaos')return;callMode='ring';const nc=D.en.callers.length;ci=(ci+1+Math.floor(Math.random()*(nc-1)))%nc;const c=$('#call');c.className='ringing';c.hidden=false;callText();}
+$('#dec').addEventListener('click',()=>{missed++;missedBy[ci]++;$('#call').hidden=true;clearTimeout(callT);callT=setTimeout(ring,Math.max(1500,3500-missed*300));});
+$('#ans').addEventListener('click',()=>{callMode='talk';lineI=Math.floor(Math.random()*5);const c=$('#call');c.className='talk';callText();
+  clearTimeout(hangT);hangT=setTimeout(()=>{c.hidden=true;clearTimeout(callT);callT=setTimeout(ring,4500);},3800);});
+
+// try to fix it yourself: every fix breaks something else
+stage.addEventListener('pointerdown',e=>{if(state!=='chaos')return;const el=e.target.closest('.drag');if(!el)return;const s=spec.find(q=>q.el===el);if(!s)return;
+  e.preventDefault();drag={s,ox:e.clientX-s.x,oy:e.clientY-s.y,moved:false};el.setPointerCapture(e.pointerId);el.style.transition='none';el.style.translate='0px 0px';el.style.zIndex=10;el.classList.add('held');});
+addEventListener('pointermove',e=>{if(state!=='chaos')return;
+  if(drag){const s=drag.s;s.x=e.clientX-drag.ox;s.y=e.clientY-drag.oy;drag.moved=true;s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';return;}
+  for(const s of spec){if(s.c.startsWith('nm')||s.el.classList.contains('drag'))continue;const dx=s.x+s.w/2-e.clientX,dy=s.y+s.h/2-e.clientY,d=Math.hypot(dx,dy)||1,R=170;
+    s.el.style.translate=d<R?`${dx/d*(R-d)/R*80}px ${dy/d*(R-d)/R*80}px`:'0px 0px';}});
+addEventListener('pointerup',()=>{if(!drag)return;const {s,moved}=drag;drag=null;s.el.style.transition='';s.el.style.zIndex='';s.el.classList.remove('held');
+  if(!moved||state!=='chaos')return;s.el.style.rotate='0deg';attempts++;
+  setTimeout(()=>{if(state!=='chaos')return;drip();},350);
+  if(attempts>=3)$('#hint').hidden=false;});
+
+function go(id){const s=by[id],r=$('#t-'+id).getBoundingClientRect();if(!r.width){fade(id);return;}const el=s.el;el.style.translate='0px 0px';el.style.rotate='0deg';el.style.left=r.left+'px';el.style.top=r.top+'px';if(s.c!=='ch'){el.style.width=r.width+'px';el.style.height=r.height+'px';}if(s.c==='br')el.classList.add('landed');setTimeout(()=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');},640);}
+function fade(id){const el=by[id].el;el.style.opacity=0;el.style.scale='.6';}
+function step(i){$$('#steps span').forEach((p,j)=>p.className=j<i?'done':j===i?'on':'');
+  for(let j=1;j<=5;j++){const el=$('#stn'+j);el.className='stn'+(j-1<i?' done':j-1===i?' on':'');el.querySelector('i').textContent=j-1<i?'✓':(lang==='ar'?'٠١٢٣٤٥'[j]:String(j));}
+  $('#plFill').style.width=Math.max(0,Math.min(4,i))*20+'%';}
+let bigTotal=23,bigV=23,twR;
+const fmt=n=>lang==='ar'?String(n).replace(/[0-9]/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]):String(n);
+function setBig(v){bigV=v;$('#bigN').textContent=fmt(Math.round(v));const pct=Math.round((bigTotal-v)/bigTotal*100);$('#bigBar').style.width=pct+'%';$('#bigPct').textContent=fmt(pct)+(lang==='ar'?'٪':'%');$('#bigL').textContent=D[lang].bigL.replace('{n}',fmt(bigTotal));}
+function tween(to,ms){cancelAnimationFrame(twR);const from=bigV,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);setBig(from+(to-from)*k);if(k<1)twR=requestAnimationFrame(f);};twR=requestAnimationFrame(f);}
+let capT;
+function cap(k){clearInterval(capT);const t=Array.from(D[lang]['cap'+k]);let i=0;$('#cap').textContent='';$('#srLive').textContent=fmtN(k)+'/'+fmtN(5)+' · '+D[lang]['cap'+k];capT=setInterval(()=>{$('#cap').textContent=t.slice(0,++i).join('');if(i>=t.length)clearInterval(capT);},28);}
+function toChip(id){const s=by[id],c=$('#k-'+id),el=s.el,r=c.getBoundingClientRect();el.style.translate='0px 0px';el.style.rotate='0deg';el.style.left=(r.left+r.width/2-el.offsetWidth/2)+'px';el.style.top=(r.top+r.height/2-el.offsetHeight/2)+'px';el.style.scale='.3';el.style.opacity=0;setTimeout(()=>c.classList.add('on'),650);}
+function absorb(id,n){const s=by[id],r=$('#stn'+n+' i').getBoundingClientRect(),el=s.el;el.style.translate='0px 0px';el.style.rotate='0deg';el.style.left=(r.left+r.width/2-el.offsetWidth/2)+'px';el.style.top=(r.top+r.height/2-el.offsetHeight/2)+'px';el.style.scale='.15';el.style.opacity=0;}
+
+let runId=0;
+const SLOW=1.25;
+async function order(){if(state!=='chaos')return;const my=++runId;const live=()=>my===runId;clickT=Date.now();skipped=false;state='ordering';drag=null;body.className='ordering';
+  clearInterval(toastT);clearInterval(dripT);clearInterval(escT);clearTimeout(callT);clearTimeout(hangT);$('#call').hidden=true;$('#hint').hidden=true;$('#toasts').innerHTML='';
+  spec.forEach(s=>{s.el.style.translate='0px 0px';s.el.classList.remove('held');});$('#cta').style.opacity=0;$('#cta').style.pointerEvents='none';
+  setTimeout(()=>{if(live())$('#skip').hidden=false;},900);
+  await sleep(SLOW*300);if(!live())return;
+  if(RM.matches){bigTotal=issues();setBig(0);for(let i=0;i<5;i++){step(i);cap(i+1);await sleep(SLOW*260);if(!live())return;}step(5);$('#stamp').classList.add('on');await sleep(SLOW*450);if(!live())return;return finish();}
+  bigTotal=issues();setBig(bigTotal);step(0);cap(1);
+  [...SN,...CH].forEach((id,i)=>setTimeout(()=>live()&&absorb(id,1),i*80));['e1','n1','nm1','nm2',...spec.filter(s=>s.extra).map(s=>s.id)].forEach(fade);[...G,...A].forEach(id=>{by[id].el.style.opacity=0;by[id].el.classList.remove('hid');});tween(Math.round(bigTotal*.75),800);await sleep(SLOW*950);if(!live())return;
+  step(1);cap(2);G.forEach((id,i)=>setTimeout(()=>{if(!live())return;by[id].el.style.opacity=1;go(id);},i*110));tween(Math.round(bigTotal*.5),900);await sleep(SLOW*1150);if(!live())return;
+  step(2);cap(3);A.forEach((id,i)=>setTimeout(()=>{if(!live())return;by[id].el.style.opacity=1;go(id);},i*130));await sleep(SLOW*1050);if(!live())return;
+  for(const [k,id] of A.entries()){by[id].ok=true;by[id].el.classList.add('ok');paint();tween(Math.round(bigTotal*.5*(1-(k+1)/5)),220);await sleep(SLOW*240);if(!live())return;}
+  step(3);cap(4);okDelay=true;clearInterval(tickT);$('#delay').classList.add('ok');$('#meter b').style.width='4%';paint();tween(0,450);await sleep(SLOW*600);if(!live())return;
+  step(4);cap(5);await sleep(SLOW*350);step(5);$('#stamp').classList.add('on');await sleep(SLOW*750);if(!live())return;
+  finish();}
+
+function arrive(){const d=D[lang],t=$('#toastDone');t.classList.remove('stampin');
+  const bs=$$('.stat b'),keys=['sv1','sv2','sv3'],dur=RM.matches?0:750,t0=performance.now();
+  const fin=bs.map((b,i)=>+String(d[keys[i]]).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,''));
+  const draw=k=>bs.forEach((b,i)=>{b.textContent=String(d[keys[i]]).replace(/[0-9٠-٩]+/,fmtN(Math.round(fin[i]*k)))});
+  t.style.opacity=0;
+  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1;draw(1-Math.pow(1-k,3));
+    if(k<1)requestAnimationFrame(step);else{t.style.opacity='';void t.offsetWidth;t.classList.add('stampin');}};
+  requestAnimationFrame(step);
+  const c=$('#cards');c.classList.remove('tick');
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){c.classList.add('tick');io.disconnect();}},{threshold:.25});io.observe(c);}}
+function finish(){runId++;$('#skip').hidden=true;stage.style.opacity=0;$('#board').style.opacity=0;okDelay=true;clearInterval(tickT);clearInterval(toastT);clearInterval(dripT);clearInterval(escT);clearTimeout(callT);clearTimeout(hangT);
+  A.forEach(id=>{by[id].ok=true;by[id].el.classList.add('ok');});
+  setTimeout(()=>{doneT=Date.now();state='done';body.className='done';paint();scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#cv').classList.add('show');arrive();const h=$('.rep h1');h.tabIndex=-1;h.focus({preventScroll:true});$('#srLive').textContent=D[lang].srDone;}));try{localStorage.setItem('sa-done','1')}catch(e){}try{history.replaceState(null,'','#cv')}catch(e){}},skipped?150:400);}
+function skipNow(){if(state==='done')return;if(state==='chaos'){clickT=Date.now();}skipped=true;state='ordering';finish();}
+
+function chaos(){state='chaos';try{localStorage.removeItem('sa-done')}catch(e){}try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('#cv').classList.remove('show');body.className='chaos';stage.style.opacity='';$('#board').style.opacity='';
+  const c=$('#cta');c.style.opacity='';c.style.pointerEvents='';
+  for(const s of spec.filter(s=>s.extra)){s.el.remove();delete by[s.id];}spec=spec.filter(s=>!s.extra);
+  spec.forEach(s=>s.ok=false);okDelay=false;level=0;attempts=0;missed=0;missedBy=[0,0,0,0,0];vsec=0;doneT=0;chaosStart=Date.now();
+  $('#delay').classList.remove('ok');$('#meter b').style.width='60%';$('#hint').hidden=true;step(-1);clearInterval(capT);$('#cap').textContent='';$$('.scope span').forEach(x=>x.classList.remove('on'));$('#stamp').classList.remove('on');spec.forEach(q=>q.el.classList.remove('pop'));
+  paint();scatter();timers();}
+
+$('#go').addEventListener('click',order);
+$('#skip').addEventListener('click',skipNow);
+$('#jump').addEventListener('click',skipNow);
+$('#cpy').addEventListener('click',async()=>{const b=$('#cpy'),m='shouqalkanhal@gmail.com';let ok=false;try{await navigator.clipboard.writeText(m);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}
+  if(ok){b.textContent=D[lang].copiedT;setTimeout(()=>{b.textContent=D[lang].copyT},2000)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state==='chaos'||state==='ordering')&&!$('#cvd').open){e.preventDefault();skipNow();}});
+document.addEventListener('click',e=>{if(e.target.closest('.qcv')){try{$('#cvd').showModal()}catch(err){$('#cvd').setAttribute('open','')}}});
+$('#cvx').addEventListener('click',()=>$('#cvd').close());
+$('#cvd').addEventListener('click',e=>{if(e.target===$('#cvd'))$('#cvd').close();});
+$('#gcBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;renderGot();});
+$('#cv').addEventListener('click',e=>{if(e.target.closest('.undo'))chaos();});
+$('#lang').addEventListener('click',()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('sa-lang',lang)}catch(e){}paint();if(state==='chaos')scatter();});
+let rz,lastW=innerWidth;
+function refit(){const W=innerWidth,H=innerHeight,c=$('#cta').getBoundingClientRect();
+  for(const q of spec){const el=q.el;
+    if(q.id==='nm1'||q.id==='nm2'){const w=el.offsetWidth;q.x=q.id==='nm1'?W*.04:W-w-W*.04;q.y=q.id==='nm1'?H*.1:H*.66;el.style.left=q.x+'px';el.style.top=q.y+'px';continue;}
+    if(!q.shown)continue;const r=el.getBoundingClientRect();
+    if(r.bottom>H||r.right>W||r.top<56||(r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top))hideIt(q);}}
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(state!=='chaos')return;const dw=Math.abs(innerWidth-lastW);lastW=innerWidth;if(dw>40)scatter();else refit();},200);});
+$('#meter b').style.width='60%';
+paint();scatter();timers();
+document.fonts&&document.fonts.ready.then(()=>{if(state==='chaos')scatter();});
+{let sd=false;try{sd=localStorage.getItem('sa-done')==='1'}catch(e){}if(sd||location.hash==='#cv')skipNow();}
+}
+</script>
+</body>
+</html>
